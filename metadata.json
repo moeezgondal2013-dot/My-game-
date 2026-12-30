@@ -1,0 +1,6 @@
+{
+  "name": "MG Car & Bike Driving",
+  "description": "Open-world 3D Lahore to Islamabad M-2 Motorway driving and riding game with real GPS locations, Pakistani bikes, cars, SUVs, supercars, modification workshop, refueling, damage physics, Salt Range pass, NHMP speed traps, winter fog, and Web Audio synthesized engine sounds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

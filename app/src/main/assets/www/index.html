@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MG Car &amp; Bike Driving</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="flash-overlay"></div>
+  <div id="speed-fx-overlay"></div>
+  <div id="toast-banner" class="hidden"></div>
+
+  <!-- LOADING & GAME ASSET DOWNLOADER SCREEN -->
+  <div id="loading-screen">
+    <div class="brand-badge" id="load-badge">📶 INTERNET REQUIRED • FIRST-LAUNCH DOWNLOAD</div>
+    <div class="load-title">MG <span>Car &amp; Bike</span> Driving</div>
+    <div class="load-card interactive">
+      <div class="load-header-row">
+        <div class="load-heading" id="load-heading">DOWNLOADING GAME ASSET PACKS</div>
+        <div class="load-subheading" id="load-subheading">Initial 1.0 GB download required over internet. Once downloaded, all gameplay is 100% offline.</div>
+      </div>
+      <div class="load-top-row">
+        <span class="load-stage" id="load-stage">Connecting to game download server...</span>
+        <span class="load-pct" id="load-pct">0%</span>
+      </div>
+      <div class="load-track">
+        <div class="load-fill" id="load-bar-fill" style="width:0%;"></div>
+      </div>
+      <div class="load-meta-row" id="load-mb-row">
+        <span class="load-mb-badge" id="load-pack-status">PACK: <b id="load-total-mb">1.0 GB (1,024 MB)</b></span>
+        <span class="load-speed-badge" id="load-speed-txt">⚡ 22.4 MB/s</span>
+        <span class="load-mb-prog" id="load-mb-txt">0 / 1,024 MB</span>
+      </div>
+      <div class="load-controls" id="load-controls">
+        <button class="btn btn-sm" id="btn-load-pause">⏸ Pause</button>
+        <button class="btn btn-primary btn-sm hidden" id="btn-load-start">▶ Start Game</button>
+      </div>
+    </div>
+    <div class="load-tip" id="load-tip">⚡ Initial Download: 1,024 MB required via Wi-Fi/Cellular. Once complete, play fully offline with no internet needed.</div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="screen">
+    <div class="home-top">
+      <div class="brand-badge">🇵🇰 M-2 MOTORWAY • LAHORE ⇄ ISLAMABAD</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="offline-badge">⚡ 100% OFFLINE (1 GB PACK)</div>
+        <div class="wallet-pill" id="home-wallet">PKR 25,000</div>
+      </div>
+    </div>
+    <div class="home-body">
+      <div class="home-hero interactive">
+        <h1 class="hero-title">MG <span>Car &amp; Bike</span><br/>Driving</h1>
+        <p class="hero-sub">Open-world Lahore to Islamabad (M-2) with real GPS locations, Salt Range pass, 5 service areas, custom Honda CG 125 &amp; car mods, damage physics, and procedural engine audio.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-start-world">▶ Start Open World</button>
+          <button class="btn btn-gold" id="btn-open-garage">🔧 Garage &amp; Mods</button>
+          <button class="btn" id="btn-open-map-home">📍 Real Locations</button>
+          <button class="btn" id="btn-open-settings-home">⚙ Settings</button>
+          <button class="btn btn-danger" id="btn-exit-game">✕ Exit</button>
+        </div>
+      </div>
+      <div class="home-quick-info interactive">
+        <div class="qi-label">Selected Ride</div>
+        <div class="qi-val" id="home-vehicle-name">Honda CG 125</div>
+        <div class="qi-meta" id="home-vehicle-meta">Stock • Classic Red • 375 km M-2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GARAGE & LIVE 3D MODIFICATION WORKSHOP -->
+  <div id="garage-screen" class="screen hidden">
+    <div class="top-bar interactive">
+      <button class="btn" id="btn-garage-back">← Back</button>
+      <div class="top-bar-title">GARAGE &amp; MOD WORKSHOP</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn" id="btn-rev-sound">🔊 Rev Exhaust</button>
+        <button class="btn btn-primary" id="btn-garage-drive">Drive M-2 ▶</button>
+      </div>
+    </div>
+    <div class="garage-layout">
+      <div class="garage-left interactive">
+        <div class="spec-card">
+          <div style="font-size:16px;font-weight:900;" id="g-veh-name">Honda CG 125</div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;" id="g-veh-desc">Iconic OHV 4-stroke</div>
+          <div class="stat-row"><span>TOP SPD</span><div class="stat-bar"><div class="stat-fill" id="st-spd"></div></div><span id="st-spd-v">130</span></div>
+          <div class="stat-row"><span>ACCEL</span><div class="stat-bar"><div class="stat-fill" id="st-acc"></div></div><span id="st-acc-v">65</span></div>
+          <div class="stat-row"><span>HILL TRQ</span><div class="stat-bar"><div class="stat-fill" id="st-trq"></div></div><span id="st-trq-v">60</span></div>
+          <div class="stat-row"><span>TANK</span><div class="stat-bar"><div class="stat-fill" id="st-tank"></div></div><span id="st-tank-v">9.2L</span></div>
+        </div>
+      </div>
+      <div class="garage-right interactive">
+        <div class="tabs">
+          <button class="tab active" id="tab-vehicles">Vehicles (18)</button>
+          <button class="tab" id="tab-mods">Mods</button>
+          <button class="tab" id="tab-crew">Crew</button>
+        </div>
+        <div id="garage-vehicles-pane" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="cat-row">
+            <button class="chip active" data-cat="all">All</button>
+            <button class="chip" data-cat="bike">Bikes</button>
+            <button class="chip" data-cat="car">Cars</button>
+            <button class="chip" data-cat="suv">SUV/Pickup</button>
+            <button class="chip" data-cat="supercar">Super</button>
+          </div>
+          <div class="scroll-list" id="vehicle-list"></div>
+        </div>
+        <div id="garage-mods-pane" class="scroll-list" style="display:none;"></div>
+        <div id="garage-crew-pane" class="scroll-list" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRIVING HUD -->
+  <div id="drive-hud" class="screen hidden">
+    <div class="hud-top">
+      <div class="loc-pill interactive" id="hud-loc-pill" title="Tap to view full M-2 Motorway route map">
+        <div class="loc-main">
+          <span id="hud-loc-name">📍 BABU SABU</span>
+          <span class="loc-ur" id="hud-loc-ur">لاہور</span>
+        </div>
+        <div class="loc-gps" id="hud-gps">KM 0.0 / 375 • ALT 217m</div>
+      </div>
+
+      <!-- COMPACT FORZA HORIZON 5 STYLE FUNCTION DOCK (SMALL & CLOSE) -->
+      <div class="hud-dock interactive">
+        <div class="limit-sign-sm" id="hud-limit" title="M-2 NHMP Speed Limit">120</div>
+        <button class="dock-btn" id="btn-hud-cam" title="Toggle Camera Mode (3P / 1P / Helmet / Orbit)">
+          <span class="dock-ico">🎥</span>
+          <span class="dock-sub" id="hud-cam-sub">3P</span>
+        </button>
+        <button class="dock-btn" id="btn-hud-map" title="Real Locations & Map">
+          <span class="dock-ico">📍</span>
+        </button>
+        <button class="dock-btn" id="btn-hud-tilt" title="Tilt Steering">
+          <span class="dock-ico">📱</span>
+        </button>
+        <button class="dock-btn" id="btn-hud-hazard" title="Hazard Blinkers">
+          <span class="dock-ico">⚠</span>
+        </button>
+        <button class="dock-btn" id="btn-hud-flip" title="U-Turn Direction">
+          <span class="dock-ico">⇄</span>
+        </button>
+        <button class="dock-btn" id="btn-hud-settings" title="Settings & Graphics">
+          <span class="dock-ico">⚙</span>
+        </button>
+        <button class="dock-btn btn-dock-menu" id="btn-hud-menu" title="Menu / Garage">
+          <span class="dock-ico">☰</span>
+        </button>
+        <div class="fps-badge-sm" id="fps-counter">60</div>
+      </div>
+    </div>
+
+    <div id="station-prompt" class="interactive hidden">
+      <div>
+        <div style="font-size:12px;font-weight:900;color:#facc15;" id="sp-title">SUKHEKI SERVICE AREA</div>
+        <div style="font-size:11px;color:#cbd5e1;" id="sp-sub">Fuel Station &amp; Repair Garage ready</div>
+      </div>
+      <button class="btn btn-gold" id="btn-open-station">⛽ Fuel / Repair</button>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="ctrl-cluster interactive">
+        <button class="touch-btn" id="ctrl-left">◀<span style="font-size:8px;">STEER</span></button>
+        <button class="touch-btn" id="ctrl-right">▶<span style="font-size:8px;">STEER</span></button>
+        <button class="touch-btn" id="ctrl-horn" style="min-width:48px;min-height:52px;">📣<span style="font-size:8px;">HORN</span></button>
+      </div>
+
+      <!-- FORZA HORIZON 5 STYLE CIRCULAR RACING SPEEDOMETER & TACHOMETER CLUSTER -->
+      <div class="fh5-speedo-wrap interactive" id="hud-speedo-container" title="Tap to Toggle Speedometer Display">
+        <svg class="fh5-dial-svg" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10b981" />
+              <stop offset="60%" stop-color="#34d399" />
+              <stop offset="80%" stop-color="#facc15" />
+              <stop offset="92%" stop-color="#ef4444" />
+              <stop offset="100%" stop-color="#ff0033" />
+            </linearGradient>
+            <filter id="needleGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ef4444" flood-opacity="0.9" />
+            </filter>
+          </defs>
+
+          <!-- Smoked circular gauge body with carbon bezel -->
+          <circle cx="80" cy="80" r="74" class="dial-bg" />
+          <circle cx="80" cy="80" r="71" class="dial-inner-border" />
+
+          <!-- Background 260° track (from 140° to 400°): R=61, Arc length ~ 276.8, circum ~ 383.27 -->
+          <circle cx="80" cy="80" r="61" class="dial-track" />
+
+          <!-- Active glowing dynamic RPM arc sweep -->
+          <circle cx="80" cy="80" r="61" class="dial-rpm-sweep" id="hud-rpm-arc" />
+
+          <!-- Redline zone warning strip at top right -->
+          <circle cx="80" cy="80" r="61" class="dial-redline-zone" />
+
+          <!-- Dynamic Sweeping FH5 Needle with glowing tip -->
+          <g id="hud-needle-group" transform="rotate(-130, 80, 80)">
+            <line x1="80" y1="80" x2="80" y2="24" class="dial-needle" />
+            <polygon points="80,19 77.5,26 82.5,26" class="dial-needle-tip" filter="url(#needleGlow)" />
+          </g>
+          <!-- Needle center hub -->
+          <circle cx="80" cy="80" r="9" class="needle-cap-outer" />
+          <circle cx="80" cy="80" r="6.5" class="needle-cap-inner" />
+        </svg>
+
+        <!-- Center Digital Speed & Gear Display -->
+        <div class="fh5-center-display">
+          <div class="fh5-gear-pill" id="hud-gear">N</div>
+          <div class="fh5-speed-row">
+            <span class="fh5-speed-num" id="hud-speed">000</span>
+            <span class="fh5-speed-unit">KM/H</span>
+          </div>
+          <div class="fh5-rpm-label" id="hud-rpm-val">1,100 RPM</div>
+        </div>
+
+        <!-- Integrated Telemetry Wings (Fuel & Body Damage) -->
+        <div class="fh5-telemetry-row">
+          <div class="fh5-telem-item telem-fuel" title="Fuel Tank Level">
+            <span class="telem-ico">⛽</span>
+            <div class="telem-track"><div class="telem-fill fuel-fill" id="hud-fuel-bar" style="width:100%;"></div></div>
+            <span class="telem-val" id="hud-fuel-txt">100%</span>
+          </div>
+          <div class="fh5-telem-item telem-body" title="Chassis Condition">
+            <span class="telem-ico">🛠</span>
+            <div class="telem-track"><div class="telem-fill hp-fill" id="hud-hp-bar" style="width:100%;"></div></div>
+            <span class="telem-val" id="hud-hp-txt">100%</span>
+          </div>
+        </div>
+
+        <!-- Compatibility linear bar and route status ticker -->
+        <div style="display:none;" id="hud-rpm-bar"></div>
+        <div class="fh5-route-strip">
+          <div class="fh5-route-prog"><div class="fh5-route-fill" id="hud-route-bar" style="width:0%;"></div></div>
+          <div class="fh5-route-tag" id="hud-status-tag">M-2 NORTHBOUND • PKR 25,000</div>
+        </div>
+      </div>
+
+      <div class="ctrl-cluster interactive">
+        <button class="touch-btn btn-wheelie hidden" id="ctrl-wheelie">⬆<span style="font-size:8px;">WHEELIE</span></button>
+        <button class="touch-btn pedal-brake" id="ctrl-brake">BRAKE<span style="font-size:8px;">REV</span></button>
+        <button class="touch-btn pedal-gas" id="ctrl-gas">GAS<span style="font-size:8px;">DRIVE</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="top-bar">
+        <div class="top-bar-title">⚙ GRAPHICS, WEATHER &amp; AUDIO</div>
+        <button class="btn" id="btn-close-settings">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-grid">
+          <div class="setting-box">
+            <div class="mod-label">Graphics Quality</div>
+            <div class="mod-options" id="set-quality">
+              <button class="chip" data-val="low">Low</button>
+              <button class="chip active" data-val="medium">Medium</button>
+              <button class="chip" data-val="high">High</button>
+            </div>
+          </div>
+          <div class="setting-box">
+            <div class="mod-label">FPS Cap</div>
+            <div class="mod-options" id="set-fps">
+              <button class="chip" data-val="30">30 FPS</button>
+              <button class="chip active" data-val="60">60 FPS</button>
+              <button class="chip" data-val="0">Unlimited</button>
+            </div>
+          </div>
+          <div class="setting-box">
+            <div class="mod-label">Time of Day</div>
+            <div class="mod-options" id="set-time">
+              <button class="chip" data-val="morning">Morning</button>
+              <button class="chip active" data-val="afternoon">Afternoon</button>
+              <button class="chip" data-val="dusk">Evening</button>
+              <button class="chip" data-val="night">Night</button>
+            </div>
+          </div>
+          <div class="setting-box">
+            <div class="mod-label">Weather Condition</div>
+            <div class="mod-options" id="set-weather">
+              <button class="chip active" data-val="clear">Clear</button>
+              <button class="chip" data-val="fog">Winter Fog</button>
+              <button class="chip" data-val="rain">Rain (Wet)</button>
+            </div>
+          </div>
+          <div class="setting-box">
+            <div class="mod-label">NPC Passengers (Optional)</div>
+            <div class="mod-options" id="set-passengers">
+              <button class="chip active" data-val="off">Off (Driver Only)</button>
+              <button class="chip" data-val="front">Left Front</button>
+              <button class="chip" data-val="all">All Seats</button>
+            </div>
+          </div>
+          <div class="setting-box">
+            <div class="mod-label">Pakistani Women &amp; Girls</div>
+            <div class="mod-options" id="set-women-girls">
+              <button class="chip active" data-val="false">Off</button>
+              <button class="chip" data-val="true">Include (Optional)</button>
+            </div>
+          </div>
+        </div>
+        <div class="setting-box">
+          <div class="mod-label">Audio Mixer</div>
+          <div class="slider-row"><span>Master Volume</span><input type="range" id="vol-master" min="0" max="100" value="85"><span class="val" id="vol-master-v">85%</span></div>
+          <div class="slider-row"><span>Engine &amp; Exhaust</span><input type="range" id="vol-engine" min="0" max="100" value="80"><span class="val" id="vol-engine-v">80%</span></div>
+          <div class="slider-row"><span>Traffic &amp; Horns</span><input type="range" id="vol-sfx" min="0" max="100" value="85"><span class="val" id="vol-sfx-v">85%</span></div>
+          <div class="slider-row"><span>Wind &amp; Weather</span><input type="range" id="vol-ambient" min="0" max="100" value="60"><span class="val" id="vol-ambient-v">60%</span></div>
+        </div>
+        <div class="setting-box" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);padding:10px 14px;border-radius:12px;">
+          <div style="font-size:12px;font-weight:800;color:#34d399;display:flex;justify-content:space-between;align-items:center;">
+            <span>⚡ ANDROID OFFLINE DATA PACK</span>
+            <span style="color:#fde047;">1.0 GB (1,024 MB)</span>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">100% offline standalone Android game. All 3D vehicles, sound banks, and M-2 motorway assets are stored locally on device storage. No internet required.</div>
+          <button class="btn btn-sm" id="btn-redownload-pack" style="margin-top:8px;">🔄 Re-download 1.0 GB Pack</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL LOCATIONS & ROUTE MAP MODAL -->
+  <div id="map-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="top-bar">
+        <div class="top-bar-title">📍 M-2 REAL LOCATIONS (LAHORE → ISLAMABAD)</div>
+        <button class="btn" id="btn-close-map">✕ Close</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;">Tap any real interchange, river bridge, Salt Range pass, or service area to jump there directly—or drive continuously end-to-end!</div>
+      <div class="modal-body" id="route-list"></div>
+    </div>
+  </div>
+
+  <!-- SERVICE AREA FUEL & REPAIR MODAL -->
+  <div id="station-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="top-bar">
+        <div class="top-bar-title" id="sm-title">⛽ SERVICE AREA</div>
+        <button class="btn" id="btn-close-station">✕ Done</button>
+      </div>
+      <div class="setting-box">
+        <div class="mod-label">Select Fuel Grade</div>
+        <div class="mod-options">
+          <button class="chip active" id="fuel-petrol">Petrol (PKR 272/L)</button>
+          <button class="chip" id="fuel-hioct">Hi-Octane (PKR 312/L)</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin:10px 0 6px;font-size:13px;">
+          <span>Tank: <b id="sm-tank-lvl">0 / 0 L</b></span>
+          <span>Cost: <b style="color:#fde047;" id="sm-cost">PKR 0</b></span>
+        </div>
+        <div class="mini-track" style="height:10px;"><div class="mini-fill-fuel" id="sm-fuel-bar" style="width:50%;"></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary" style="flex:1;" id="btn-fill-hold">⛽ Fill Tank (+Full)</button>
+        </div>
+      </div>
+      <div class="setting-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div class="mod-label" style="margin:0;">Body &amp; Suspension Repair</div>
+            <div style="font-size:11px;color:#94a3b8;" id="sm-hp-info">Health: 100% • Alignment OK</div>
+          </div>
+          <button class="btn btn-gold" id="btn-repair-now">🔧 Repair</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#facc15;font-weight:700;text-align:center;" id="sm-wallet">Wallet: PKR 25,000</div>
+    </div>
+  </div>
+
+  <!-- Load offline WebGL PBR shim immediately, keeping optional Three.js compatibility -->
+  <script src="gl_shim.js"></script>
+  <script src="textures.js"></script>
+  <script src="world_data.js"></script>
+  <script src="characters.js"></script>
+  <script src="vehicles.js"></script>
+  <script src="audio.js"></script>
+  <script src="world_builder.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
